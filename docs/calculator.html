@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CCUS Schedule-Revision Calculator</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#162b3c;background:#f3f6f8;font-size:16px}*{box-sizing:border-box}body{margin:0}main{max-width:1100px;margin:auto;padding:30px 18px 50px}header{background:#173b4d;color:white;padding:28px 24px;border-radius:14px}h1{font-size:clamp(24px,4vw,35px);margin:0 0 8px}h2{font-size:20px;margin:0 0 12px}p{line-height:1.55;margin:8px 0}.small{font-size:13px;color:#536574}header .small{color:#c9e2e7}.panel{background:white;border:1px solid #dce4e8;border-radius:12px;padding:20px;margin:18px 0}.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}button,.button{border:1px solid #bdd0d6;background:#fff;color:#173b4d;padding:10px 14px;border-radius:7px;font-weight:650;cursor:pointer;text-decoration:none}button.primary{background:#176f74;color:white;border-color:#176f74}button:disabled{opacity:.5;cursor:not-allowed}input[type=number]{width:100px;padding:9px;border:1px solid #aebdc5;border-radius:6px}textarea{width:100%;min-height:170px;padding:12px;border:1px solid #b4c6cf;border-radius:8px;font:13px ui-monospace,monospace;resize:vertical}label{font-weight:600}.warning{background:#fff7e8;border-left:4px solid #b9811b;padding:12px 14px;border-radius:6px;color:#6b4b17}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:14px 0}.metric{border:1px solid #dce4e8;padding:14px;border-radius:8px}.metric b{display:block;font-size:25px;color:#176f74}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}th,td{border-bottom:1px solid #e0e7eb;text-align:right;padding:9px 10px;white-space:nowrap}th{background:#eaf2f4;color:#264d5d}th:first-child,td:first-child{text-align:left}a{color:#176f74}svg{max-width:100%;height:auto}#err{color:#a22e27;font-weight:600;white-space:pre-wrap}footer{font-size:13px;color:#536574}details{margin:12px 0}code{font-size:12px;overflow-wrap:anywhere}.fine{font-size:13px}input[type=checkbox]{width:17px;height:17px;vertical-align:middle}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #9fcbd0;outline-offset:2px}
+</style></head><body><main>
+<header><p class="small">RESEARCH COMPANION · Browser calculator v1.0</p><h1>CCUS Schedule-Revision Calculator</h1><p>Fixed-baseline capacity sensitivity across database releases</p><p class="small">Companion to “Quantifying 2030 Carbon Capture and Storage Capacity across Database Releases” · Equations (1)–(3)</p></header>
+<section class="panel"><h2>1 · Prepare an admitted cohort</h2><p>Use an already matched, same-status, same-definition 2025–2026 cohort. Capacities are in Mt CO₂/year. Other periods may be mapped to these column names only after documenting comparable definitions and identity. This tool does not match raw releases or validate source provenance.</p>
+<p class="warning">Reported Operation-year revisions are not physical delays, project failures or realized capacity losses. Capture and storage portfolios overlap for Full chain records; never add their totals.</p>
+<div class="bar"><button id="demo">Load synthetic example</button><button id="template">Download CSV template</button><label for="upload">Upload CSV</label><input id="upload" type="file" accept=".csv,text/csv"></div><p class="small" id="input-label">Synthetic example (not IEA project records).</p><label for="csv">CSV data — paste here or load a file</label><textarea id="csv" spellcheck="false"></textarea>
+<details><summary>Input contract</summary><p><code>ID,Status,Project_type_2025,Operation_2025,Operation_2026,IEA_est_capacity_2025</code></p><p class="fine">IDs must be unique; status must be Planned or Under construction; types: Capture, CCU, Full chain, Storage, T&amp;S, Transport. Blank capacity is excluded from capacity totals but retained in revision counts. Complete four-digit years are mandatory. Optional Status_2025 and Status_2026 must both match Status.</p></details>
+<label><input type="checkbox" id="admit"> I confirm the input has been admitted using documented identity, same-status, compatible field definitions and consistent units.</label></section>
+<section class="panel"><h2>2 · Choose planning cutoffs</h2><div class="bar"><label for="h">Latest cutoff</label><input id="h" type="number" value="2030" min="1003" max="9999" step="1"><label for="m">Earlier years</label><input id="m" type="number" value="3" min="0" max="30" step="1"><button class="primary" id="run">Calculate</button><button id="download" disabled>Download results CSV</button></div><p class="small">Baseline capacity is held fixed. Δ = later-year horizon sum − earlier-year horizon sum; percentage = 100 × Δ / earlier-year horizon sum. Zero denominator is reported as NA.</p><p id="err" role="alert"></p></section>
+<section class="panel" aria-live="polite"><h2>3 · Results</h2><p class="small" id="source">Load the synthetic example or your own admitted dataset and calculate.</p><div class="cards" id="metrics"></div><div id="plot"></div><div class="scroll"><table><thead><tr><th>Portfolio</th><th>Cutoff</th><th>Known cap.</th><th>Baseline</th><th>Revised</th><th>Δ capacity</th><th>Change %</th><th>Exits</th><th>Entries</th><th>Gross exit</th><th>Gross entry</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section class="panel"><h2>Published-study anchor values</h2><p class="small">Study aggregates from the archived companion; not computed from the synthetic example above. The two portfolios must not be summed.</p><div class="scroll"><table><thead><tr><th>Cutoff</th><th>Capture baseline → revised</th><th>Storage baseline → revised</th></tr></thead><tbody><tr><td>2030</td><td>295.540 → 280.530 (−5.08%)</td><td>547.092 → 519.492 (−5.04%)</td></tr><tr><td>2029</td><td>196.687 → 180.306</td><td>330.444 → 301.744</td></tr><tr><td>2028</td><td>168.255 → 137.968</td><td>287.244 → 273.794</td></tr><tr><td>2027</td><td>116.804 → 64.811</td><td>203.104 → 131.104</td></tr></tbody></table></div><p class="fine">The browser calculator is a companion interface, not a replication of source-level cohort admission or the exploratory classifier. <a href="https://doi.org/10.5281/zenodo.24218056">Archived code and aggregate checks (Zenodo DOI)</a> · <a href="https://github.com/shaikhamalkawi-ux/ccus-schedule-revision-audit">Repository</a></p></section>
+<footer>All input processing takes place locally in your browser; no external libraries, uploads to a server, or tracking. Use only data you have permission to access. The calculator does not establish prospective prediction or physical project outcomes.</footer>
+</main><script>
+function parseCSV(s){
+  s=s.replace(/^\uFEFF/,"");let rows=[],row=[],field="",q=false,closed=false;
+  for(let i=0;i<s.length;i++){let c=s[i];if(q){if(c==='"'){if(s[i+1]==='"'){field+='"';i++}else{q=false;closed=true}}else field+=c;continue}
+    if(closed&&c!==","&&c!=="\n"&&c!=="\r")throw Error("Unexpected character after quoted CSV field.");
+    if(c==='"'){if(field.length||closed)throw Error("Unexpected quote in CSV.");q=true}
+    else if(c===","){row.push(field);field="";closed=false}
+    else if(c==="\n"||c==="\r"){if(c==="\r"&&s[i+1]==="\n")i++;row.push(field);if(row.some(v=>v.trim()!==""))rows.push(row);row=[];field="";closed=false}
+    else field+=c;
+  }
+  if(q)throw Error("Unclosed CSV quote.");row.push(field);if(row.some(v=>v.trim()!==""))rows.push(row);return rows;
+}
+function admit(s){
+  const rows=parseCSV(s);if(rows.length<2)throw Error("CSV needs a header and at least one record.");
+  const h=rows.shift().map(x=>x.trim()), required=["ID","Status","Project_type_2025","Operation_2025","Operation_2026","IEA_est_capacity_2025"];
+  if(new Set(h).size!==h.length)throw Error("Duplicate header.");
+  for(const k of required)if(!h.includes(k))throw Error("Missing column: "+k);
+  if(h.includes("Status_2025")!==h.includes("Status_2026"))throw Error("Supply both optional status columns or neither.");
+  const seen=new Set(),types=["Capture","CCU","Full chain","Storage","T&S","Transport"];
+  const year=(x,i)=>{if(!/^\d{4}$/.test(x))throw Error("Row "+i+": complete four-digit years required.");return Number(x)};
+  return rows.map((a,j)=>{let i=j+2;if(a.length!==h.length)throw Error("Row "+i+": wrong number of columns.");let r=Object.fromEntries(h.map((k,z)=>[k,a[z].trim()]));
+    if(!r.ID||seen.has(r.ID))throw Error("Row "+i+": blank or duplicate ID.");seen.add(r.ID);
+    if(!["Planned","Under construction"].includes(r.Status))throw Error("Row "+i+": status must be Planned or Under construction.");
+    if("Status_2025" in r&&(r.Status_2025!==r.Status||r.Status_2026!==r.Status))throw Error("Row "+i+": statuses differ.");
+    if(!types.includes(r.Project_type_2025))throw Error("Row "+i+": unknown project type.");
+    const z=r.IEA_est_capacity_2025,cap=z===""?null:Number(z);
+    if(z!==""&&(!/^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(z)||!Number.isFinite(cap)||cap<0))throw Error("Row "+i+": invalid capacity.");
+    return {id:r.ID,type:r.Project_type_2025,a:year(r.Operation_2025,i),b:year(r.Operation_2026,i),cap};
+  });
+}
+function calc(rows,hs){
+ const out=[];for(const [p,types] of [["Capture",["Capture","CCU","Full chain"]],["Storage",["Storage","T&S","Full chain"]]]){
+   const r=rows.filter(x=>types.includes(x.type)&&x.cap!==null);
+   for(const h of hs){let base=0,end=0,ex=0,en=0,n0=0,n1=0,exN=0,enN=0;
+     for(const x of r){const a=x.a<=h,b=x.b<=h;if(a){base+=x.cap;n0++}if(b){end+=x.cap;n1++}if(a&&!b){ex+=x.cap;exN++}if(!a&&b){en+=x.cap;enN++}}
+     const d=end-base;if(![base,end,ex,en,d].every(Number.isFinite))throw Error("Capacity totals overflow.");
+     if(Math.abs(d-(en-ex))>1e-9*Math.max(1,Math.abs(base),Math.abs(end)))throw Error("Capacity accounting check failed.");
+     const pct=base>0?100*(d/base):null;if(pct!==null&&!Number.isFinite(pct))throw Error("Percentage overflow.");
+     out.push({portfolio:p,cutoff:h,known:r.length,n0,n1,base,end,delta:d,pct,exitN:exN,entryN:enN,exit:ex,entry:en});
+   }
+ }return out;
+}
+const sample="ID,Status,Project_type_2025,Operation_2025,Operation_2026,IEA_est_capacity_2025\nDEMO_A,Planned,Capture,2030,2032,5\nDEMO_B,Planned,Capture,2029,2029,2\nDEMO_C,Under construction,Storage,2031,2030,3\nDEMO_D,Planned,Full chain,2028,2029,1\nDEMO_E,Planned,T&S,2027,2027,\n";
+const $=id=>document.getElementById(id);let output=[],mode="synthetic";
+const fmt=x=>x===null?"NA":x.toFixed(3);const pct=x=>x===null?"NA":x.toFixed(2)+"%";
+function save(name,content){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type:"text/csv;charset=utf-8"}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function reset(){output=[];$("download").disabled=true;$("rows").replaceChildren();$("metrics").replaceChildren();$("plot").replaceChildren();$("source").textContent="Calculate to show current results.";$("err").textContent=""}
+function demo(){reset();mode="synthetic";$("csv").value=sample;$("admit").checked=true;$("input-label").textContent="Synthetic example (not IEA project records).";$("upload").value=""}
+function manual(){reset();mode="user";$("admit").checked=false;$("input-label").textContent="User-supplied dataset: admission is the researcher's responsibility."}
+$("demo").onclick=()=>{demo();run()};
+$("template").onclick=()=>save("ccus_input_template.csv",sample.split(/\r?\n/)[0]+"\n");
+$("csv").oninput=manual;
+$("upload").onchange=async e=>{const f=e.target.files[0];if(f){manual();try{$("csv").value=await f.text()}catch(err){$("err").textContent=String(err)}}};
+for(const id of ["h","m","admit"])$(id).onchange=reset;
+function draw(data){const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");svg.setAttribute("viewBox","0 0 760 210");svg.setAttribute("role","img");svg.setAttribute("aria-label","Capacity percentage change by cutoff for capture and storage");const max=Math.max(1,...data.map(r=>Math.abs(r.pct??0)));const hs=[...new Set(data.map(r=>r.cutoff))];const w=680/hs.length;const line=(tag,attrs,txt)=>{let x=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))x.setAttribute(k,v);if(txt!==undefined)x.textContent=txt;svg.append(x);return x};
+line("line",{x1:56,x2:744,y1:96,y2:96,stroke:"#7d929d"});
+hs.forEach((h,j)=>{let x=60+j*w+w/2;line("text",{x,y:190,"text-anchor":"middle","font-size":hs.length>12?8:12,fill:"#536574"},h);
+["Capture","Storage"].forEach((p,k)=>{let r=data.find(v=>v.cutoff===h&&v.portfolio===p);if(r.pct===null)return;let height=Math.abs(r.pct)/max*76;let width=Math.min(30,w*.35);let rect=line("rect",{x:x+(k===0?-width:0),y:r.pct>=0?96-height:96,width,height:Math.max(height,1),fill:k===0?"#176f74":"#b9811b"});let t=document.createElementNS(ns,"title");t.textContent=p+" "+h+": "+pct(r.pct);rect.append(t)})});
+line("text",{x:56,y:12,"font-size":11,fill:"#176f74"},"Capture");line("text",{x:125,y:12,"font-size":11,fill:"#996514"},"Storage");line("text",{x:48,y:22,"text-anchor":"end","font-size":10,fill:"#536574"},"+"+max.toFixed(1)+"%");line("text",{x:48,y:100,"text-anchor":"end","font-size":10,fill:"#536574"},"0");line("text",{x:48,y:174,"text-anchor":"end","font-size":10,fill:"#536574"},"−"+max.toFixed(1)+"%");$("plot").append(svg)}
+function run(){reset();try{if(!$("admit").checked)throw Error("Confirm the cohort admission statement first.");const h=Number($("h").value),m=Number($("m").value);if(!Number.isInteger(h)||!Number.isInteger(m)||h<1003||h>9999||m<0||m>30||h-m<1000)throw Error("Choose valid integer cutoffs and 0–30 earlier years.");
+const r=admit($("csv").value);output=calc(r,Array.from({length:m+1},(_,i)=>h-i));$("source").textContent=(mode==="synthetic"?"SYNTHETIC EXAMPLE — not empirical study data.":"USER-SUPPLIED COHORT — provenance not independently verified.")+" "+r.length+" records; "+r.filter(x=>x.cap===null).length+" missing capacities.";
+for(const [label,v] of [["Capture at "+h,pct(output[0].pct)],["Storage at "+h,pct(output[m+1].pct)],["Later / unchanged / earlier",r.filter(x=>x.b>x.a).length+" / "+r.filter(x=>x.b===x.a).length+" / "+r.filter(x=>x.b<x.a).length]]){let d=document.createElement("div");d.className="metric";let t=document.createElement("span"),b=document.createElement("b");t.textContent=label;b.textContent=v;d.append(t,b);$("metrics").append(d)}
+for(const x of output){let tr=document.createElement("tr");for(const v of [x.portfolio,x.cutoff,x.known,fmt(x.base),fmt(x.end),fmt(x.delta),pct(x.pct),x.exitN,x.entryN,fmt(x.exit),fmt(x.entry)]){let td=document.createElement("td");td.textContent=v;tr.append(td)}$("rows").append(tr)}draw(output);$("download").disabled=false;
+}catch(e){output=[];$("err").textContent=e.message}}
+$("run").onclick=run;$("download").onclick=()=>{const head="input_scope,portfolio,cutoff,known_capacity_records,baseline,endpoint,delta,pct_change,exit_count,entry_count,gross_exit,gross_entry";const rows=output.map(r=>[mode,r.portfolio,r.cutoff,r.known,r.base,r.end,r.delta,r.pct===null?"NA":r.pct,r.exitN,r.entryN,r.exit,r.entry].join(","));save("ccus_horizon_results.csv",[head,...rows].join("\n")+"\n")};demo();run();
+</script></body></html>
